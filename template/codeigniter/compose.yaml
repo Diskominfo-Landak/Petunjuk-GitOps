@@ -18,6 +18,7 @@ services:
       - app-public:/var/www/public-shared
     networks:
       - internal
+      - api-net
     healthcheck:
       test: ["CMD-SHELL", "pidof php-fpm > /dev/null || exit 1"]
       interval: 30s

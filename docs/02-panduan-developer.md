@@ -286,3 +286,18 @@ Ikuti panduan lengkap: **[`docs/panduan-export-database-developer.md`](panduan-e
 1. Mengekspor data menggunakan teknik **Data-Only (`--no-create-info --insert-ignore`)** agar tidak bentrok dengan akun seeder/struktur migrasi server.
 2. Melakukan sanitasi data pribadi (kepatuhan UU Perlindungan Data Pribadi No. 27/2022).
 3. Prosedur menyerahkan file dump ke **GitOps Administrator** melalui jalur privat (Google Drive Diskominfo / chat internal).
+
+---
+
+## 8. Integrasi Layanan Sentral Pemkab Landak (SSO & Master Data API)
+
+Seluruh aplikasi di lingkungan Pemkab Landak wajib terintegrasi dengan layanan terpusat:
+
+1. **Single Sign-On (SSO Landak)**:
+   - Pelajari konsep dasar arsitektur SSO di [`docs/03-integrasi-sso.md`](03-integrasi-sso.md).
+   - Panduan teknis Laravel via Socialite: [`docs/panduan-sso-laravel.md`](panduan-sso-laravel.md).
+   - Panduan teknis CodeIgniter 4: [`docs/panduan-sso-codeigniter.md`](panduan-sso-codeigniter.md).
+2. **Master Data OPD & Wilayah (API Gateway)**:
+   - Dilarang membuat tabel referensi OPD atau Wilayah sendiri-sendiri secara statis.
+   - Seluruh aplikasi wajib mengonsumsi data master resmi dari API Gateway (`api-referensi`).
+   - Ikuti panduan integrasi lengkap di **[`docs/panduan-integrasi-api-referensi.md`](panduan-integrasi-api-referensi.md)** untuk alur permohonan API key, konfigurasi `.env`, dan contoh kode siap pakai Laravel & CodeIgniter 4.

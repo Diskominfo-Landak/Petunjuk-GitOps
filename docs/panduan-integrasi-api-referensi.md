@@ -58,7 +58,7 @@ File `compose.yaml` yang disediakan pada template GitOps (`template/laravel`, `t
    * Di lokal dan VM Dev: Otomatis memakai tag `:development`.
    * Di VM Prod: Tag rilis SemVer (misal `:1.0.3`) disuntikkan secara otomatis oleh skrip `release.sh` melalui variabel `IMAGE_TAG`.
 3. **Bagaimana Jaringan `api-net` Bekerja?**
-   Service `app` pada template sudah otomatis didaftarkan ke network `internal` (untuk database) dan `api-net` (untuk memanggil API Gateway).
+   Service `app` pada template sudah otomatis didaftarkan ke network `internal` (dengan alias `app-local` untuk koneksi PHP-FPM dari Nginx) dan `api-net` (untuk memanggil API Gateway). Karena `docker/nginx.conf` template mengunci `fastcgi_pass app-local:9000;` di jaringan `internal`, aplikasi tetap terisolasi dan tidak akan bentrok dengan kontainer `app` aplikasi lain di `api-net`.
 4. **Semua Perbedaan Diisolasi di File `.env`:**
    Perbedaan konfigurasi (URL gateway, API key, password database) murni diatur melalui file **`.env`** di masing-masing mesin, bukan di `compose.yaml`.
 

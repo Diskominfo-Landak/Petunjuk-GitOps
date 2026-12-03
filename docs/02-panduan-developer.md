@@ -87,6 +87,10 @@ Buka file `compose.yaml` di root proyek Anda, lalu sesuaikan **4 titik konfigura
 | **`[EDIT 3/4]`** | Blok `ports:` pada service `web` | `"8082:80"` *(Web UI)* **atau** hapus blok `ports:` *(API Service)* | Lihat panduan pemilihan port di bawah. |
 | **`[EDIT 4/4]`** | `aliases:` di bawah `networks.api-net` | `- simpeg-web` | Nama domain internal di jaringan Docker `api-net` (`<nama-repo>-web`). |
 
+> [!IMPORTANT]
+> **Jangan Ubah Alias `app-local` & `fastcgi_pass app-local:9000;`:**
+> Pada `compose.yaml`, service `app` memiliki alias `app-local` di jaringan `internal`, dan `docker/nginx.conf` menggunakan `fastcgi_pass app-local:9000;`. Biarkan pengaturan ini tetap demikian agar Nginx selalu meneruskan PHP ke kontainer `app` milik aplikasinya sendiri dan tidak bentrok dengan service `app` aplikasi lain di jaringan bersama `api-net`.
+
 ### Panduan Khusus Pemilihan Port (`[EDIT 3/4]`):
 1. **Aplikasi Web Pengguna (Human-facing, memiliki antarmuka login/UI)**:
    - Gunakan format mapping port:

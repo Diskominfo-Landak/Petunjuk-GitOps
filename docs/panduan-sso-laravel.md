@@ -139,3 +139,51 @@ Route::get('/auth/sso/login', [SSOController::class, 'redirect'])->name('sso.log
 Route::get('/auth/sso/callback', [SSOController::class, 'callback'])->name('sso.callback');
 Route::post('/auth/sso/logout', [SSOController::class, 'logout'])->name('sso.logout');
 ```
+
+---
+
+## 6. Dukungan Silent SSO dari Portal BARAGE (`?sso_realm=` + `prompt=none`)
+
+Ketika pengguna membuka aplikasi Anda dari Portal BARAGE (`barage.landakkab.go.id`), Portal BARAGE mengirim query `?sso_realm=asn` atau `?sso_realm=publik`. Agar pengguna langsung masuk tanpa menekan tombol **Masuk** lagi:
+
+1. **Pada rute beranda (`GET /`):**
+```php
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    $ssoRealm = (string) $request->query('sso_realm', '');
+
+    if (in_array($ssoRealm, ['asn', 'publik'], true)) {
+        if ($request->user()) {
+            return redirect('/dashboard');
+        }
+
+        return redirect()->route('sso.login', ['realm' => $ssoRealm, 'prompt' => 'none']);
+    }
+
+    return view('welcome');
+})->name('home');
+```
+
+2. **Pada method `redirect()`:** teruskan `prompt=none` ke Keycloak dan simpan `oidc_silent = true` di session:
+```php
+$isSilent = request()->query('prompt') === 'none';
+session(['oidc_silent' => $isSilent]);
+
+$driver = Socialite::driver('keycloak')->scopes(['openid', 'profile', 'email']);
+if ($isSilent) {
+    $driver = $driver->with(['prompt' => 'none']);
+}
+return $driver->redirect();
+```
+
+3. **Pada method `callback()`:** tangani `error=login_required` secara senyap saat `oidc_silent = true`:
+```php
+$isSilent = (bool) session()->pull('oidc_silent', false);
+
+if (request()->filled('error')) {
+    if ($isSilent) {
+        return redirect()->route('home');
+    }
+
+    return redirect()->route('home')->with('error', 'Login SSO dibatalkan.');
+}
+```

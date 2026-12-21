@@ -1,6 +1,6 @@
 # Standar Operasional Prosedur (SOP) GitOps Pemkab Landak
 
-Dokumen ini memuat standar penamaan, pengelolaan branch, alur rilis SemVer, serta kebijakan pengelolaan kredensial/rahasia di lingkungan Diskominfo Kabupaten Landak. Dokumen ini dapat diadaptasi sebagai lampiran teknis Keputusan Bupati (KepBup) atau SOP Layanan SPBE.
+Dokumen ini memuat standar penamaan, pengelolaan branch, alur rilis otomatis berbasis branch `main`, serta kebijakan pengelolaan kredensial/rahasia di lingkungan Diskominfo Kabupaten Landak. Dokumen ini dapat diadaptasi sebagai lampiran teknis Keputusan Bupati (KepBup) atau SOP Layanan SPBE.
 
 ---
 
@@ -42,10 +42,9 @@ Sebelum repositori diserahkan kepada programmer/developer:
    - VM Development menarik image ini secara otomatis melalui cron tiap 5 menit.
 2. **`main` (Lingkungan Produksi / Stable)**:
    - Cabang kode sumber yang stabil dan siap rilis ke masyarakat.
-   - **DILARANG KERAS melakukan push langsung ke `main`**. Penggabungan kode ke `main` **hanya boleh dilakukan melalui Pull Request (PR)** setelah pengujian di VM development dinyatakan tuntas.
-3. **Tag Rilis Produksi (`vX.Y.Z`)**:
-   - Rilis produksi **WAJIB** menggunakan tag Semantic Versioning (SemVer), contoh: `v1.0.0`, `v1.0.1`, `v1.1.0`.
-   - Pembuatan tag ini di GitHub akan memicu workflow CI untuk mem-build image dengan tag bernomor (`1.0.0`) yang akan dipasang ke VM Production oleh Network Administrator.
+   - **DILARANG KERAS melakukan push langsung ke `main`**. Penggabungan kode ke `main` **hanya boleh dilakukan melalui Pull Request (PR)** oleh GitOps Administrator setelah pengujian di VM development dinyatakan tuntas.
+   - Setiap merge PR ke `main` otomatis memicu GitHub Actions mem-build dan mengunggah image container bertag `main` (dan `sha-<commit>`) ke `ghcr.io`.
+   - VM Production menarik pembaruan dari branch `main` dan image `:main` secara otomatis melalui `ops/update-prod.sh` (cron 5 menit), lengkap dengan backup DB pre-release, healthcheck, dan auto-rollback.
 
 ---
 
@@ -81,11 +80,10 @@ Tatanan tata kelola GitOps Pemkab Landak dibagi ke dalam **3 Peran Utama**:
 | Penulisan Kode, Migrasi DB, & Unit Test | **R**esponsible | **A**ccountable | **I**nformed |
 | Pembuatan Repositori & Template | **C**onsulted | **R**esponsible / **A**ccountable | **I**nformed |
 | Inisialisasi Aplikasi di VM Dev (`.env`, port, cron) | **I**nformed | **R**esponsible / **A**ccountable | **C**onsulted |
-| Review PR ke Branch `main` | **R**esponsible | **A**ccountable | **I**nformed |
-| Pembuatan Tag Rilis SemVer (`vX.Y.Z`) | **R**esponsible | **A**ccountable | **I**nformed |
-| Penyediaan VM & Reverse Proxy SSL | **I**nformed | **C**onsulted | **R**esponsible / **A**ccountable |
-| Eksekusi Rilis ke VM Production | **I**nformed | **C**onsulted | **R**esponsible / **A**ccountable |
-| Pemantauan Log, Resource, & Backup Server | **C**onsulted | **I**nformed | **R**esponsible / **A**ccountable |
+| Review & Merge PR ke Branch `main` (Auto-Publish) | **R**esponsible | **A**ccountable | **I**nformed |
+| Penyediaan VM, Firewall, & Reverse Proxy SSL Awal | **I**nformed | **C**onsulted | **R**esponsible / **A**ccountable |
+| Pemeliharaan Cron Auto-Update & Rollback Produksi | **I**nformed | **R**esponsible / **A**ccountable | **I**nformed |
+| Pemantauan Log, Resource, & Backup Server | **C**onsulted | **C**onsulted | **R**esponsible / **A**ccountable |
 
 ### Rujukan Panduan Praktis Developer:
 - Bagi **Developer**: Ikuti tutorial lengkap pembuatan aplikasi, pengujian lokal, dan Git remote di [`docs/02-panduan-developer.md`](02-panduan-developer.md).

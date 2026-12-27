@@ -58,6 +58,7 @@ Petunjuk-GitOps/
     ├── panduan-pembuatan-akun-github.md # Panduan onboarding GitHub & 2FA untuk staf/magang baru
     ├── panduan-export-database-developer.md # Panduan export database lokal untuk import ke VM GitOps
     ├── panduan-integrasi-api-referensi.md # Tutorial integrasi API Master Data (Unit Kerja & Wilayah)
+    ├── panduan-mendaftarkan-api-service.md # Panduan menyiapkan & mendaftarkan api-service baru ke api-gateway
     ├── panduan-sso-laravel.md         # Tutorial integrasi SSO untuk Laravel
     └── panduan-sso-codeigniter.md     # Tutorial integrasi SSO untuk CodeIgniter 4
 ```
@@ -84,3 +85,4 @@ Bagi pengembang sistem, programmer OPD, atau tenaga magang yang ingin menerapkan
 8. Pelajari perbandingan arsitektur teknis dan justifikasi regulasi KepBup di [`docs/04-arsitektur-keselarasan-kalbar-swarm.md`](docs/04-arsitektur-keselarasan-kalbar-swarm.md).
 9. Jika Anda memiliki data database lokal yang ingin dipindahkan ke server VM Development/Production, ikuti SOP di [`docs/panduan-export-database-developer.md`](docs/panduan-export-database-developer.md).
 10. Jika aplikasi memerlukan data referensi resmi Unit Kerja (OPD) atau Wilayah Administratif, ikuti panduan integrasi API Gateway di [`docs/panduan-integrasi-api-referensi.md`](docs/panduan-integrasi-api-referensi.md).
+11. Jika Anda membangun layanan backend API baru (*api-service*) dan ingin mendaftarkannya ke `api-gateway`, ikuti panduan di [`docs/panduan-mendaftarkan-api-service.md`](docs/panduan-mendaftarkan-api-service.md).

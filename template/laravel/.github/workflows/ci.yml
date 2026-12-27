@@ -77,8 +77,7 @@ jobs:
 
       - name: Cek kerentanan paket
         working-directory: src
-        run: composer audit --no-dev
-        continue-on-error: true
+        run: composer audit --no-dev --ignore-severity=low --ignore-severity=medium
 
   image:
     name: Build dan push image container

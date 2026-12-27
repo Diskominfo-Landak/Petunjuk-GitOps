@@ -1,0 +1,82 @@
+name: Rollback Production Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: 'SHA commit tujuan (7 karakter atau penuh, contoh: a1b2c3d atau sha-a1b2c3d)'
+        required: true
+        type: string
+      reason:
+        description: 'Alasan rollback (dicatat di ringkasan workflow)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  rollback:
+    name: Retag image SHA ke :main
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validasi dan normalisasi tag target
+        id: target
+        env:
+          RAW_SHA: ${{ inputs.target_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          CLEAN="${RAW_SHA#sha-}"
+          CLEAN="$(echo "$CLEAN" | tr '[:upper:]' '[:lower:]')"
+          if ! echo "$CLEAN" | grep -qE '^[0-9a-f]{7,40}$'; then
+            echo "::error::Format SHA tidak valid: '$RAW_SHA'. Gunakan 7-40 karakter heksadesimal (contoh: a1b2c3d atau sha-a1b2c3d)."
+            exit 1
+          fi
+          SHORT_SHA="${CLEAN:0:7}"
+          IMAGE="ghcr.io/$(echo "$REPO" | tr '[:upper:]' '[:lower:]')"
+          echo "tag=sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login ke GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pastikan image target tersedia di ghcr.io
+        env:
+          IMAGE: ${{ steps.target.outputs.image }}
+          TAG: ${{ steps.target.outputs.tag }}
+        run: |
+          if ! docker buildx imagetools inspect "${IMAGE}:${TAG}" >/dev/null 2>&1; then
+            echo "::error::Image ${IMAGE}:${TAG} tidak ditemukan di ghcr.io."
+            exit 1
+          fi
+
+      - name: Retag image target menjadi :main
+        env:
+          IMAGE: ${{ steps.target.outputs.image }}
+          TAG: ${{ steps.target.outputs.tag }}
+          REASON: ${{ inputs.reason }}
+          SHORT_SHA: ${{ steps.target.outputs.short_sha }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          docker buildx imagetools create -t "${IMAGE}:main" "${IMAGE}:${TAG}"
+          {
+            echo "## Rollback Image Production Selesai"
+            echo ""
+            echo "- **Image target:** \`${IMAGE}:${TAG}\`"
+            echo "- **Tag diperbarui:** \`${IMAGE}:main\`"
+            echo "- **Dijalankan oleh:** \`${ACTOR}\`"
+            echo "- **Alasan:** ${REASON}"
+            echo ""
+            echo "### Langkah Wajib Berikutnya"
+            echo "1. Cron \`update-prod.sh\` di VM Production otomatis menarik image \`:main\` baru dalam maksimal 5 menit (atau jalankan \`bash /opt/apps/ops/update-prod.sh\` untuk segera menerapkan)."
+            echo "2. **Penting:** Buat Pull Request \`git revert\` ke branch \`main\` agar kode sumber di Git kembali sinkron dengan image yang sedang berjalan (\`${SHORT_SHA}\`)."
+            echo "3. Database **tidak** di-restore otomatis. Jika skema DB perlu dikembalikan, lakukan restore manual dari \`/opt/backups/pre-release/\`."
+          } >> "$GITHUB_STEP_SUMMARY"
